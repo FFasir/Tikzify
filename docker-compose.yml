@@ -1,0 +1,103 @@
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: tikzify-db
+    command: postgres -c shared_buffers=256MB -c max_connections=100
+    environment:
+      - POSTGRES_USER=tikzgen
+      - POSTGRES_PASSWORD=tikzgen_password
+      - POSTGRES_DB=tikzgen
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+    mem_limit: 1g
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tikzgen -d tikzgen"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: tikzify-redis
+    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: tikzify-app
+    ports:
+      - "8000:8000"
+    env_file:
+      - ./src/.env
+    environment:
+      - DATABASE_URL=postgresql+asyncpg://tikzgen:tikzgen_password@postgres:5432/tikzgen
+      - PYTHONUNBUFFERED=1
+      - PYTHONDONTWRITEBYTECODE=1
+    volumes:
+      - ./src/app/static:/app/app/static
+      - ./logs:/app/logs
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    mem_limit: 1g
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/v1/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  celery:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: tikzify-celery
+    command: celery -A app.celery_app worker --loglevel=info --concurrency=2 --max-tasks-per-child=100
+    env_file:
+      - ./src/.env
+    environment:
+      - DATABASE_URL=postgresql+asyncpg://tikzgen:tikzgen_password@postgres:5432/tikzgen
+      - PYTHONUNBUFFERED=1
+    volumes:
+      - ./src/app/static:/app/app/static
+      - ./logs:/app/logs
+    depends_on:
+      - redis
+      - postgres
+    restart: unless-stopped
+    mem_limit: 1g
+
+  # 前端 Nginx 服务（可选，如果不需要前端界面可以注释掉）
+  nginx:
+    image: nginx:alpine
+    container_name: tikzify-nginx
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./frontend/dist:/usr/share/nginx/html:ro
+      - ./src/app/static:/usr/share/nginx/static:ro
+    depends_on:
+      - backend
+    restart: unless-stopped
+    mem_limit: 128m
+
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local

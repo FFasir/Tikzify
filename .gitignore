@@ -1,0 +1,56 @@
+# Python
+__pycache__/
+*.pyc
+
+# Node
+node_modules/
+
+# Virtual environment
+tikzify/
+.venv/
+venv/
+
+# Editor / OS
+.DS_Store
+.idea/
+.vscode/
+
+# App runtime outputs
+src/app/static/outputs/
+src/app/static/uploads/
+src/app/logs/
+
+# Database
+*.db
+
+# Latex build files
+*.aux
+*.log
+*.tex
+
+# Doc directory (project documentation, not part of source code)
+doc/
+
+# PDF files (compiled LaTeX outputs, etc.)
+*.pdf
+
+src/app/static/outputs/**/*.png
+src/app/static/uploads/**/*.png
+
+# Python packaging
+*.egg-info/
+*.egg
+dist/
+build/
+
+# Test cache
+.pytest_cache/
+
+# Backup files
+*.bak
+
+# Celery / worker temp
+celerybeat-schedule
+
+.env
+!*.example

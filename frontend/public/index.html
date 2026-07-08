@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <link rel="icon" href="<%= BASE_URL %>favicon.ico">
+    <link rel="stylesheet" href="<%= BASE_URL %>iconfont/iconfont.css">
+    <title><%= htmlWebpackPlugin.options.title %></title>
+    <script>
+      // 设置 Excalidraw 资源路径（必须在加载之前设置）
+      window.EXCALIDRAW_ASSET_PATH = 'https://unpkg.com/@excalidraw/excalidraw@0.18.0/dist/prod/';
+    </script>
+  </head>
+  <body>
+    <!-- Vue 将在此节点内接管渲染。保持空占位可避免未挂载前的原始标签闪屏。 -->
+    <div id="app"></div>
+  </body>
+</html>

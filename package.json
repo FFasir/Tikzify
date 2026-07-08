@@ -1,0 +1,10 @@
+{
+  "dependencies": {
+    "@excalidraw/excalidraw": "^0.18.0",
+    "@gsap/react": "^2.1.2",
+    "gsap": "^3.14.2",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-vue": "^0.0.5"
+  }
+}
